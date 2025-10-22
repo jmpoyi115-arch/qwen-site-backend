@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AskBot IA</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      background-color: #f5f7fa;
+      padding: 50px;
+      color: #333;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    #userInput {
+      padding: 12px;
+      width: 300px;
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px;
+    }
+    button {
+      padding: 12px 20px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #response {
+      margin-top: 30px;
+      padding: 15px;
+      border: 1px dashed #7f8c8d;
+      border-radius: 8px;
+      min-height: 60px;
+      max-width: 600px;
+      text-align: left;
+      display: inline-block;
+      background-color: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .loader {
+      display: none;
+      margin: 20px auto;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <h1>💬 AskBot IA</h1>
+  <p>Posez une question à l'intelligence artificielle</p>
+
+  <input type="text" id="userInput" placeholder="Ex: Qu'est-ce que l'IA ?" />
+  <button onclick="demander()">Demander</button>
+
+  <div class="loader" id="loader"></div>
+  <div id="response">La réponse apparaîtra ici.</div>
+
+  <script>
+    async function demander() {
+      const input = document.getElementById("userInput");
+      const responseDiv = document.getElementById("response");
+      const loader = document.getElementById("loader");
+
+      const question = input.value.trim();
+      if (!question) {
+        responseDiv.innerHTML = "⚠️ Veuillez poser une question.";
+        return;
+      }
+
+      // Afficher le loader
+      loader.style.display = "block";
+      responseDiv.style.opacity = "0.5";
+
+      try {
+        const res = await fetch("http://localhost:3000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: question })
+        });
+
+        const data = await res.json();
+        if (data.reply) {
+          responseDiv.innerHTML = "<strong>Réponse :</strong><br/>" + data.reply.replace(/\n/g, "<br/>");
+        } else {
+          responseDiv.innerHTML = "Erreur : " + JSON.stringify(data);
+        }
+      } catch (err) {
+        responseDiv.innerHTML = "❌ Erreur de connexion au serveur.<br/>Est-il lancé avec <code>node server.js</code> ?";
+      } finally {
+        loader.style.display = "none";
+        responseDiv.style.opacity = "1";
+      }
+    }
+
+    // Permettre d'appuyer sur "Entrée"
+    document.getElementById("userInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        demander();
+      }
+    });
+  </script>
+</body>
+</html>
